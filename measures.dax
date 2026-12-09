@@ -1,0 +1,35 @@
+// Paste each measure in Power BI: Modeling > New measure.
+// Tables: jobs, companies, vw_job_skills.  Relationships: companies[company_id] 1->* jobs[company_id]
+//                                                           jobs[job_id] 1->* vw_job_skills[job_id]
+// Slicers must come from the JOBS table (country, title_short, posted_month, work_from_home).
+// Not tested in Power BI Desktop from the author's environment: check each measure against the SQL results.
+
+Total Postings = COUNTROWS ( jobs )
+
+Companies = DISTINCTCOUNT ( jobs[company_id] )
+
+Jobs With Salary = COUNT ( jobs[salary_year_avg] )
+
+Salary Coverage % = DIVIDE ( [Jobs With Salary], [Total Postings] )
+
+Median Salary = MEDIAN ( jobs[salary_year_avg] )
+
+Remote % = DIVIDE ( CALCULATE ( COUNTROWS ( jobs ), jobs[work_from_home] = 1 ), [Total Postings] )
+
+No Degree % = DIVIDE ( CALCULATE ( COUNTROWS ( jobs ), jobs[no_degree] = 1 ), [Total Postings] )
+
+Insurance % = DIVIDE ( CALCULATE ( COUNTROWS ( jobs ), jobs[health_insurance] = 1 ), [Total Postings] )
+
+// Use with vw_job_skills[skill_name] on the axis. Jobs slicers filter vw_job_skills through the relationship,
+// and the skill on the axis does NOT filter jobs, so the denominator stays "all postings in the slicer selection".
+Skill Demand % = DIVIDE ( DISTINCTCOUNT ( vw_job_skills[job_id] ), [Total Postings] )
+
+Skill Median Salary = MEDIAN ( vw_job_skills[salary_year_avg] )
+
+Skill Salary Samples = COUNT ( vw_job_skills[salary_year_avg] )
+
+// Hide medians built on too few postings (same idea as HAVING salary_n >= 3 in the SQL)
+Skill Median Salary (min 3) = IF ( [Skill Salary Samples] >= 3, [Skill Median Salary] )
+
+Salary Median by Role (min 3) =
+IF ( COUNT ( jobs[salary_year_avg] ) >= 3, MEDIAN ( jobs[salary_year_avg] ) )

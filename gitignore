@@ -1,0 +1,7 @@
+# big files - GitHub does not accept files over 100 MB
+job_market.db
+*.db
+powerbi/data/*.csv
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
